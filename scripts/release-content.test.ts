@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+import { releaseReadme } from "./release-content.ts";
+
+const source = await readFile(new URL("../README.md", import.meta.url), "utf8");
+
+test("updates GitHub README links and restores preview instructions after promotion", () => {
+  const stable = releaseReadme(source, "v0.1.0");
+  assert.match(stable, /tree\/v0\.1\.0/);
+  assert.match(stable, /npm install sheetcode\n/);
+  assert.doesNotMatch(stable, /\[!WARNING\]/);
+  assert.match(stable, /wordmark-dark\.svg/);
+  const preview = releaseReadme(stable, "next");
+  assert.match(preview, /\[!WARNING\]/);
+  assert.match(preview, /npm install sheetcode@next/);
+  assert.equal(releaseReadme(preview, "next"), preview);
+});
+
+test("makes npm README assets absolute and omits the GitHub warning", () => {
+  const readme = releaseReadme(source, "v0.1.0-next.0", true);
+  assert.match(
+    readme,
+    /raw\.githubusercontent\.com\/nsaunders\/sheetcode\/v0\.1\.0-next\.0\/\.github\/wordmark-light\.svg/,
+  );
+  assert.match(readme, /npmjs\.com\/package\/sheetcode\/v\/0\.1\.0-next\.0/);
+  assert.match(readme, /blob\/v0\.1\.0-next\.0\/CONTRIBUTING\.md/);
+  assert.doesNotMatch(
+    readme,
+    /\[!WARNING\]|#gh-dark-mode-only|wordmark-dark\.svg/,
+  );
+  assert.throws(
+    () => releaseReadme(source, "development"),
+    /Invalid release ref/,
+  );
+});

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 146" role="img" aria-labelledby="title">
+  <title id="title">Sheetcode — Typed rules in. Plain CSS out.</title>
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+    <text x="12" y="30" font-size="23" font-weight="700" fill="#bef264">↑ ↑ ↓ ↓ ← →</text>
+    <text x="8" y="94" font-size="80" font-weight="700" letter-spacing="-2" fill="#fafafa">sheetcode</text>
+    <text x="12" y="127" font-size="20" fill="#d4d4d4">Typed rules in. Plain CSS out.</text>
+  </g>
+</svg>
