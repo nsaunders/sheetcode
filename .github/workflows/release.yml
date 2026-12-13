@@ -1,0 +1,118 @@
+name: release
+
+on:
+  push:
+    branches: [latest, next]
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+
+concurrency:
+  group: release
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    if: >-
+      github.event.created == false &&
+      !startsWith(github.event.head_commit.message, 'misc: release v') &&
+      github.event.head_commit.message != 'misc: release content updates' &&
+      github.event.head_commit.message != 'merge latest into next'
+    steps:
+      - id: app_token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+          token: ${{ steps.app_token.outputs.token }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - id: version
+        run: npm run calculate-version -- "$GITHUB_REF_NAME"
+      - name: Record the release
+        env:
+          VERSION: ${{ steps.version.outputs.NEW_VERSION }}
+          APP_ID: ${{ vars.RELEASE_BOT_APP_ID }}
+        run: |
+          npm version "$VERSION" --no-git-tag-version
+          npm run release-content -- "v$VERSION"
+          git config user.name 'Sheetcode Release Bot'
+          git config user.email "${APP_ID}+sheetcode-release-bot[bot]@users.noreply.github.com"
+          git add package.json package-lock.json README.md
+          git commit -m "misc: release v$VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin "HEAD:refs/heads/$GITHUB_REF_NAME" "refs/tags/v$VERSION"
+      - name: Publish to npm
+        env:
+          VERSION: ${{ steps.version.outputs.NEW_VERSION }}
+        run: |
+          npm run release-content -- "v$VERSION" --npm
+          npm publish --access public --provenance --tag "$GITHUB_REF_NAME"
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          VERSION: ${{ steps.version.outputs.NEW_VERSION }}
+          RELEASE_BODY: ${{ steps.version.outputs.RELEASE_BODY }}
+        run: |
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == next ]]; then flags+=(--prerelease); fi
+          printf '%s\n' "$RELEASE_BODY" | gh release create "v$VERSION" --verify-tag --notes-file - "${flags[@]}"
+
+  cleanup:
+    if: github.ref_name == 'latest'
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - id: app_token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+      - uses: actions/checkout@v6
+        with:
+          ref: next
+          fetch-depth: 0
+          token: ${{ steps.app_token.outputs.token }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci
+      - name: Merge latest into next
+        env:
+          APP_ID: ${{ vars.RELEASE_BOT_APP_ID }}
+        run: |
+          git config user.name 'Sheetcode Release Bot'
+          git config user.email "${APP_ID}+sheetcode-release-bot[bot]@users.noreply.github.com"
+          git merge --no-ff -s ours origin/latest -m 'merge latest into next'
+          npm run release-content -- next
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'misc: release content updates'
+          fi
+          git push origin HEAD:refs/heads/next
+      - name: Open the next promotion PR
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+        run: |
+          open_pr="$(gh pr list --base latest --head next --json number --jq '.[0].number')"
+          if [[ -z "$open_pr" ]]; then
+            gh pr create --base latest --head next --title 'misc: release latest' \
+              --body 'Promote the pending changes from `next` into `latest` when the next stable release is ready.'
+          fi
