@@ -1,5 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
+import { format, resolveConfig } from "prettier";
 import semver from "semver";
 
 const repo = "https://github.com/nsaunders/sheetcode";
@@ -65,7 +67,13 @@ if (import.meta.main) {
   if (!ref || (mode && mode !== "--npm")) {
     throw new Error("Usage: npm run release-content -- <ref> [--npm]");
   }
-  const file = new URL("../README.md", import.meta.url);
+  const file = fileURLToPath(new URL("../README.md", import.meta.url));
   const readme = await readFile(file, "utf8");
-  await writeFile(file, releaseReadme(readme, ref, mode === "--npm"));
+  await writeFile(
+    file,
+    await format(releaseReadme(readme, ref, mode === "--npm"), {
+      ...(await resolveConfig(file)),
+      filepath: file,
+    }),
+  );
 }
