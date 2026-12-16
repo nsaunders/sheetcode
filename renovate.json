@@ -1,0 +1,34 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "baseBranchPatterns": ["next"],
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 1,
+  "prHourlyLimit": 1,
+  "minimumReleaseAge": "3 days",
+  "commitMessageAction": "update",
+  "commitMessageTopic": "{{lowercase depName}}",
+  "commitMessageExtra": "to v{{lowercase newVersion}}",
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["major"],
+      "commitMessagePrefix": "breaking:"
+    },
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "commitMessagePrefix": "fix:"
+    },
+    {
+      "matchDepTypes": ["devDependencies"],
+      "commitMessagePrefix": "misc:"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": ["@eslint/js", "eslint"],
+      "allowedVersions": "<10.0.0"
+    }
+  ]
+}

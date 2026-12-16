@@ -1,0 +1,68 @@
+{
+  "name": "sheetcode",
+  "version": "0.1.0-next.0",
+  "description": "Typed rules in. Plain CSS out.",
+  "author": "Nick Saunders",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nsaunders/sheetcode.git"
+  },
+  "main": "./cjs/index.js",
+  "module": "./esm/index.js",
+  "types": "./esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./esm/index.js",
+      "require": "./cjs/index.js"
+    }
+  },
+  "files": [
+    "cjs",
+    "esm"
+  ],
+  "scripts": {
+    "attw": "npm run build && attw --pack .",
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node -e \"require('node:fs').writeFileSync('cjs/package.json', JSON.stringify({type:'commonjs'}))\"",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings=0",
+    "prepare": "husky",
+    "prepublishOnly": "npm run build",
+    "test": "tsc -p src && tsc -p scripts && tsc -p test && node --test test/runtime.test.ts scripts/*.test.ts",
+    "calculate-version": "node scripts/calculate-version.ts",
+    "release-content": "node scripts/release-content.ts"
+  },
+  "lint-staged": {
+    "*.{js,ts}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,yml}": [
+      "prettier --write"
+    ]
+  },
+  "dependencies": {
+    "csstype": "^3.1.3"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^9.30.1",
+    "@types/node": "^24.10.9",
+    "@types/semver": "^7.7.1",
+    "commitlint": "^21.0.0",
+    "eslint": "^9.30.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.0",
+    "prettier": "^3.6.2",
+    "prettier-plugin-jsdoc": "^1.8.1",
+    "semver": "^7.5.3",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.35.1"
+  }
+}
