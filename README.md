@@ -6,13 +6,18 @@
 
   <!-- badges:start -->
 
-<a href="https://github.com/nsaunders/sheetcode/tree/v0.1.0"><img src="https://img.shields.io/badge/tag-v0.1.0-663399" alt="tag v0.1.0"></a>
-<a href="https://www.npmjs.com/package/sheetcode/v/0.1.0"><img src="https://img.shields.io/badge/npm-0.1.0-663399" alt="npm version"></a>
-<a href="https://github.com/nsaunders/sheetcode/blob/v0.1.0/LICENSE"><img src="https://img.shields.io/badge/license-MIT-663399" alt="MIT license"></a>
+<a href="https://github.com/nsaunders/sheetcode/tree/next"><img src="https://img.shields.io/badge/branch-next-ffd700" alt="branch next"></a>
+<a href="https://www.npmjs.com/package/sheetcode/v/next"><img src="https://img.shields.io/npm/v/sheetcode/next?label=npm&amp;color=ffd700" alt="npm version"></a>
+<a href="https://github.com/nsaunders/sheetcode/blob/next/LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffd700" alt="MIT license"></a>
   <!-- badges:end -->
 </div>
 
 <!-- next-branch-warning:start -->
+
+<!-- prettier-ignore -->
+> [!WARNING]
+> This is the **`next`** branch. For the stable release, switch to [`latest`](https://github.com/nsaunders/sheetcode/tree/latest).
+
 <!-- next-branch-warning:end -->
 
 ## Overview
@@ -27,7 +32,7 @@ TypeScript values.
 <!-- install:start -->
 
 ```sh
-npm install sheetcode
+npm install sheetcode@next
 ```
 
 <!-- install:end -->
