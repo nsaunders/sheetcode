@@ -15,56 +15,85 @@ type GroupRule =
 
 type Keyframe = "from" | "to" | `${number}%`;
 
+type CSSWhitespace = " " | "\t" | "\n" | "\r" | "\f";
+type IsKeyframeList<K> = K extends
+  `${CSSWhitespace}${infer Rest}` | `${infer Rest}${CSSWhitespace}`
+  ? IsKeyframeList<Rest>
+  : K extends `${infer First},${infer Rest}`
+    ? IsKeyframeList<First> extends true
+      ? IsKeyframeList<Rest>
+      : false
+    : K extends Keyframe
+      ? true
+      : false;
+
 type PropertyRule = {
-  syntax: string;
   inherits: boolean;
-  "initial-value"?: string | number;
-};
-
-type Declarations<T> = T extends object
-  ? {
-      [K in keyof T]: K extends keyof CSSProperties
-        ? CSSProperties[K] | null
-        : never;
+} & (
+  | {
+      syntax: '"*"' | "'*'";
+      "initial-value"?: string | number;
     }
-  : never;
+  | {
+      syntax: string;
+      "initial-value": string | number;
+    }
+);
 
-type StyleRule<T> = T extends object
-  ? {
-      [K in keyof T]: K extends keyof CSSProperties
-        ? CSSProperties[K] | null
-        : K extends GroupRule | `${string}&${string}`
-          ? StyleRule<T[K]>
+type Declarations<T> =
+  IsObject<T> extends true
+    ? {
+        [K in keyof T]: K extends keyof CSSProperties
+          ? CSSProperties[K] | null
           : never;
-    }
-  : never;
+      }
+    : never;
 
-type Keyframes<T> = T extends object
-  ? { [K in keyof T]: K extends Keyframe ? Declarations<T[K]> : never }
-  : never;
+// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+type IsObject<T> = T extends Function ? false : T extends object ? true : false;
 
-type RuleList<T> = T extends object
-  ? {
-      [K in keyof T]: K extends `@keyframes ${string}`
-        ? Keyframes<T[K]>
-        : K extends `@property --${string}`
-          ? PropertyRule & {
-              [D in Exclude<keyof T[K], keyof PropertyRule>]: never;
-            }
-          : K extends GroupRule
-            ? RuleList<T[K]>
-            : K extends `@${string}` | symbol
-              ? never
-              : StyleRule<T[K]>;
-    }
-  : never;
+type StyleRule<T> =
+  IsObject<T> extends true
+    ? {
+        [K in keyof T]: K extends keyof CSSProperties
+          ? CSSProperties[K] | null
+          : K extends GroupRule | `${string}&${string}`
+            ? StyleRule<T[K]>
+            : never;
+      }
+    : never;
 
-/** Creates a function that serializes the rules on first call and caches the CSS. */
-export function createStyleSheet<T extends object>(
-  rules: T & RuleList<T>,
-): () => string {
-  let css: string | undefined;
-  return () => (css ??= serialize(rules));
+type Keyframes<T> =
+  IsObject<T> extends true
+    ? {
+        [K in keyof T]: IsKeyframeList<K> extends true
+          ? Declarations<T[K]>
+          : never;
+      }
+    : never;
+
+type RuleList<T> =
+  IsObject<T> extends true
+    ? {
+        [K in keyof T]: K extends `@keyframes ${string}`
+          ? Keyframes<T[K]>
+          : K extends `@property --${string}`
+            ? PropertyRule & {
+                [D in Exclude<keyof T[K], keyof PropertyRule>]: never;
+              }
+            : K extends GroupRule
+              ? IsObject<T[K]> extends true
+                ? RuleList<T[K]>
+                : never
+              : K extends `@${string}` | symbol
+                ? never
+                : StyleRule<T[K]>;
+      }
+    : never;
+
+/** Converts the specified rules to a plain CSS string. */
+export function createStyleSheet<T extends object>(rules: T & RuleList<T>) {
+  return serialize(rules);
 }
 
 function serialize(block: object): string {

@@ -22,10 +22,10 @@
 
 ## Overview
 
-Write a stylesheet as a typed object and get plain CSS back. Sheetcode is useful
-for rules that can’t go in a `style` prop: keyframes, pseudo-elements, and
-styles for markup you don’t control. It doesn’t inject CSS or depend on a
-framework.
+Write a stylesheet as a typed object and get plain CSS back.
+
+Use it when you want CSS type-checking, style object composition, or access to
+TypeScript values.
 
 ## Install
 
@@ -42,37 +42,43 @@ npm install sheetcode@next
 ```ts
 import { createStyleSheet } from "sheetcode";
 
-const styleSheet = createStyleSheet({
-  ".notice::before": {
-    content: '"→"',
-    marginInlineEnd: "0.5rem",
-    animation: "enter 160ms ease-out",
+export const spinAnimation = "spin";
+
+export const css = createStyleSheet({
+  "*, *::before, *::after": {
+    boxSizing: "border-box",
   },
-  "@keyframes enter": {
-    from: { opacity: 0 },
-    to: { opacity: 1 },
+  body: {
+    margin: 0,
   },
-  "@media (prefers-reduced-motion: reduce)": {
-    ".notice::before": { animation: "none" },
+  [`@keyframes ${spinAnimation}`]: {
+    to: {
+      transform: "rotate(1turn)",
+    },
   },
 });
-
-const css = styleSheet();
 ```
 
-`createStyleSheet()` returns a function that generates the CSS on its first call
-and caches the string. Keep its input static and use trusted CSS only: Sheetcode
-doesn’t sanitize selectors or values for embedding in HTML.
+## Notes
 
-Use camelCase or kebab-case property names, and write units explicitly (for
-example, `"12px"`). Custom properties keep their spelling. Nested selectors must
-contain `&`; Sheetcode emits native CSS nesting as written. It also supports
-`@property`, individual `@keyframes` stops, and the grouping rules `@media`,
-`@supports`, `@container`, `@layer`, `@scope`, and `@starting-style`.
+- Both camelCase and kebab-case property names are supported. camelCase property
+  names like `backgroundColor` are converted to kebab-case, for example
+  `background-color`.
+- Custom properties are not transformed. For example, `--bgColor` remains
+  `--bgColor` in the the CSS output.
+- Declaration values are never transformed.
+- Nested selectors must contain `&`. Sheetcode emits native CSS nesting as
+  written.
+- Supported at-rules include `@property`, `@keyframes`, `@media`, `@supports`,
+  `@container`, `@layer`, `@scope`, and `@starting-style`.
+
+> [!WARNING] Use trusted CSS only: The `createStyleSheet` function doesn’t
+> sanitize selectors or values for embedding in HTML.
 
 ## Contributing
 
-See [Contributing](CONTRIBUTING.md) for checks, commit messages, and releases.
+See [Contributing](CONTRIBUTING.md) for checks, commit messages, and release
+process.
 
 ## License
 

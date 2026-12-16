@@ -87,6 +87,37 @@ test("latest promotes the fix to a stable patch without listing internal experim
   });
 });
 
+test("the first preview after a stable sync starts from the new stable version", async t => {
+  const repo = await createReleasedRepository(t);
+  repo.mergePullRequest("first-fix", "fix: first fix (#2)");
+  repo.tagRelease("v1.0.1-next.0");
+
+  repo.git("checkout", "latest");
+  repo.git("merge", "--no-ff", "next", "-m", "misc: release latest (#3)");
+  repo.tagRelease("v1.0.1");
+
+  repo.git("checkout", "next");
+  repo.git(
+    "merge",
+    "-s",
+    "ort",
+    "-X",
+    "ours",
+    "latest",
+    "-m",
+    "merge latest into next",
+  );
+  assert.equal(repo.git("rev-parse", "HEAD"), repo.git("rev-parse", "latest"));
+  repo.git("commit", "--allow-empty", "-m", "misc: release content updates");
+  repo.mergePullRequest("second-fix", "fix: second fix (#4)");
+
+  await repo.assertRelease("next", {
+    version: "1.0.2-next.0",
+    since: "v1.0.1",
+    changes: ["fix: second fix (#4)"],
+  });
+});
+
 async function createReleasedRepository(t: TestContext, baseline = "v1.0.0") {
   const root = await mkdtemp(join(tmpdir(), "sheetcode-calculate-version-"));
   t.after(() => rm(root, { recursive: true, force: true }));

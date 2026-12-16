@@ -23,21 +23,91 @@ jobs:
             exit 1
           fi
 
-  check:
+  commitlint:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - &setup-node
+        uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - if: github.event_name == 'pull_request'
-        env:
+      - &install
+        run: npm ci
+      - env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: npx --no-install commitlint --from "$BASE" --to "$HEAD"
-      - run: npm run check
+
+  prettier:
+    runs-on: ubuntu-latest
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - *setup-node
+      - *install
+      - run: npm run format:check
+
+  eslint:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-node
+      - *install
+      - run: npm run lint
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-node
+      - *install
+      - run: npm run build
+
+  typescript:
+    name: typescript ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: "5"
+            version: "5.8"
+          - label: "6"
+            version: "6.0"
+          - label: "7"
+            version: "7.0"
+          - label: next
+            version: next
+    steps:
+      - *checkout
+      - *setup-node
+      - *install
+      - env:
+          TS_VERSION: ${{ matrix.version }}
+        run: |
+          for project in src scripts test; do
+            npm exec --yes --package="typescript@$TS_VERSION" -- tsc -p "$project"
+          done
+
+  attw:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-node
+      - *install
+      - run: npm run attw
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-node
+      - *install
+      - run: npm test

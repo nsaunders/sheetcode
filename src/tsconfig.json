@@ -14,8 +14,8 @@
     "target": "ES2019",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["node"],
+    "types": [],
     "noEmit": true
   },
-  "include": ["src", "scripts", "test"]
+  "include": ["**/*.ts"]
 }

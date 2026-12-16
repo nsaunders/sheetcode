@@ -1,8 +1,9 @@
 # Contributing
 
 Use the Node.js version in [`.nvmrc`](.nvmrc). Run `npm ci` to install the
-dependencies and Git hooks, then `npm run check` to format-check, lint, test,
-and verify the packed type declarations for ESM and CommonJS.
+dependencies and Git hooks. See
+[the `next` workflow](.github/workflows/next.yml) for the individual checks and
+their commands.
 
 ## Commit messages
 
@@ -22,8 +23,9 @@ toward the version and release notes. `next` publishes `x.y.z-next.N` to npm’s
 `next` dist-tag. Promote through a PR titled `misc: release latest` from `next`
 to `latest`, also using a merge commit. `breaking`, `feat`, and `fix` trigger
 major, minor, and patch bumps; `misc` alone doesn’t trigger a stable release.
-The release workflow tags the version commit and merges `latest` back into
-`next` without overwriting preview content.
+After publishing a stable release, the workflow merges `latest` back into `next`
+and restores the preview README. This sync does not publish to npm. The next PR
+merged into `next` starts a new preview from the stable version.
 
 ### First release setup
 

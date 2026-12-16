@@ -84,29 +84,37 @@ jobs:
         with:
           app-id: ${{ vars.RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+      - uses: morbalint/git-merge-action@v1
+        with:
+          source: latest
+          target: next
+          strategy_options: "ours"
+          user_name: Sheetcode Release Bot
+          user_email:
+            ${{ vars.RELEASE_BOT_APP_ID
+            }}+sheetcode-release-bot[bot]@users.noreply.github.com
+          token: ${{ steps.app_token.outputs.token }}
       - uses: actions/checkout@v6
         with:
           ref: next
-          fetch-depth: 0
           token: ${{ steps.app_token.outputs.token }}
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci
-      - name: Merge latest into next
+      - name: Restore the preview README
         env:
           APP_ID: ${{ vars.RELEASE_BOT_APP_ID }}
         run: |
-          git config user.name 'Sheetcode Release Bot'
-          git config user.email "${APP_ID}+sheetcode-release-bot[bot]@users.noreply.github.com"
-          git merge --no-ff -s ours origin/latest -m 'merge latest into next'
           npm run release-content -- next
           git add README.md
           if ! git diff --cached --quiet; then
+            git config user.name 'Sheetcode Release Bot'
+            git config user.email "${APP_ID}+sheetcode-release-bot[bot]@users.noreply.github.com"
             git commit -m 'misc: release content updates'
+            git push origin HEAD:refs/heads/next
           fi
-          git push origin HEAD:refs/heads/next
       - name: Open the next promotion PR
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
