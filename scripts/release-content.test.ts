@@ -10,6 +10,7 @@ const previewWarning = /This is the \*\*`next`\*\* branch/;
 test("updates GitHub README links and restores preview instructions after promotion", () => {
   const stable = releaseReadme(source, "v0.1.0");
   assert.match(stable, /tree\/v0\.1\.0/);
+  assert.match(stable, /shields\.io\/badge\/npm-v0\.1\.0-663399/);
   assert.match(stable, /npm install sheetcode\n/);
   assert.doesNotMatch(stable, previewWarning);
   assert.match(stable, /wordmark-dark\.svg/);
@@ -26,6 +27,7 @@ test("makes npm README assets absolute and omits the GitHub warning", () => {
     /raw\.githubusercontent\.com\/nsaunders\/sheetcode\/v0\.1\.0-next\.0\/\.github\/wordmark-light\.svg/,
   );
   assert.match(readme, /npmjs\.com\/package\/sheetcode\/v\/0\.1\.0-next\.0/);
+  assert.match(readme, /shields\.io\/badge\/npm-v0\.1\.0--next\.0-ffd700/);
   assert.match(readme, /blob\/v0\.1\.0-next\.0\/CONTRIBUTING\.md/);
   assert.doesNotMatch(readme, previewWarning);
   assert.doesNotMatch(readme, /#gh-dark-mode-only|wordmark-dark\.svg/);

@@ -72,7 +72,9 @@ export const css = createStyleSheet({
 - Supported at-rules include `@property`, `@keyframes`, `@media`, `@supports`,
   `@container`, `@layer`, `@scope`, and `@starting-style`.
 
-> [!WARNING] Use trusted CSS only: The `createStyleSheet` function doesn’t
+<!-- prettier-ignore -->
+> [!WARNING]
+> Use trusted CSS only: The `createStyleSheet` function doesn’t
 > sanitize selectors or values for embedding in HTML.
 
 ## Contributing

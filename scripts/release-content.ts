@@ -30,7 +30,7 @@ export function releaseReadme(source: string, ref: string, npm = false) {
 
   const badges = [
     `  <a href="${repo}/tree/${ref}"><img src="https://img.shields.io/badge/${by}-${badgeRef}-${color}" alt="${by} ${ref}"></a>`,
-    `  <a href="https://www.npmjs.com/package/sheetcode/v/${npmVersion}"><img src="${branch ? `https://img.shields.io/npm/v/sheetcode/${ref}?label=npm&amp;color=${color}` : `https://img.shields.io/badge/npm-${badgeRef.slice(1)}-${color}`}" alt="npm version"></a>`,
+    `  <a href="https://www.npmjs.com/package/sheetcode/v/${npmVersion}"><img src="${branch ? `https://img.shields.io/npm/v/sheetcode/${ref}?label=npm&amp;color=${color}` : `https://img.shields.io/badge/npm-${badgeRef}-${color}`}" alt="npm version"></a>`,
     `  <a href="${repo}/blob/${ref}/LICENSE"><img src="https://img.shields.io/badge/license-MIT-${color}" alt="MIT license"></a>`,
   ];
 
