@@ -2,8 +2,8 @@
   <title id="title">Sheetcode — Typed rules in. Plain CSS out.</title>
   <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="middle">
     <text x="230" y="79" font-size="80" font-weight="700" textLength="432" fill="#171717">sheetcode</text>
-    <path d="M20 102H122 M338 102H440" stroke="#3f6212" stroke-opacity=".35" stroke-width="2"/>
-    <text x="230" y="110" font-size="28" font-weight="700" fill="#3f6212">↑ ↑ ↓ ↓ ← →</text>
+    <path d="M20 102H122 M338 102H440" stroke="#406dde" stroke-opacity=".35" stroke-width="2"/>
+    <text x="230" y="110" font-size="28" font-weight="700" fill="#406dde">↑ ↑ ↓ ↓ ← →</text>
     <text x="230" y="138" font-size="20" fill="#525252">Typed rules in. Plain CSS out.</text>
   </g>
 </svg>
