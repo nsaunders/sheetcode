@@ -6,13 +6,18 @@
 
   <!-- badges:start -->
 
-<a href="https://github.com/nsaunders/sheetcode/tree/v0.1.0"><img src="https://img.shields.io/badge/tag-v0.1.0-663399" alt="tag v0.1.0"></a>
-<a href="https://www.npmjs.com/package/sheetcode/v/0.1.0"><img src="https://img.shields.io/badge/npm-0.1.0-663399" alt="npm version"></a>
-<a href="https://github.com/nsaunders/sheetcode/blob/v0.1.0/LICENSE"><img src="https://img.shields.io/badge/license-MIT-663399" alt="MIT license"></a>
+<a href="https://github.com/nsaunders/sheetcode/tree/v0.1.1-next.2"><img src="https://img.shields.io/badge/tag-v0.1.1--next.2-ebc506" alt="tag v0.1.1-next.2"></a>
+<a href="https://www.npmjs.com/package/sheetcode/v/0.1.1-next.2"><img src="https://img.shields.io/badge/npm-v0.1.1--next.2-ebc506" alt="npm version"></a>
+<a href="https://github.com/nsaunders/sheetcode/blob/v0.1.1-next.2/LICENSE"><img src="https://img.shields.io/badge/license-MIT-ebc506" alt="MIT license"></a>
   <!-- badges:end -->
 </div>
 
 <!-- next-branch-warning:start -->
+
+<!-- prettier-ignore -->
+> [!WARNING]
+> This is the **`next`** branch. For the stable release, switch to [`latest`](https://github.com/nsaunders/sheetcode/tree/latest).
+
 <!-- next-branch-warning:end -->
 
 ## Overview
@@ -27,7 +32,7 @@ TypeScript values.
 <!-- install:start -->
 
 ```sh
-npm install sheetcode
+npm install sheetcode@next
 ```
 
 <!-- install:end -->
@@ -67,7 +72,9 @@ export const css = createStyleSheet({
 - Supported at-rules include `@property`, `@keyframes`, `@media`, `@supports`,
   `@container`, `@layer`, `@scope`, and `@starting-style`.
 
-> [!WARNING] Use trusted CSS only: The `createStyleSheet` function doesn’t
+<!-- prettier-ignore -->
+> [!WARNING]
+> Use trusted CSS only: The `createStyleSheet` function doesn’t
 > sanitize selectors or values for embedding in HTML.
 
 ## Contributing

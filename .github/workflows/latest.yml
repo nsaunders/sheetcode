@@ -9,18 +9,33 @@ permissions:
   contents: read
 
 jobs:
-  releasable:
+  title:
     runs-on: ubuntu-latest
     steps:
       - env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$PR_TITLE" != 'misc: release latest' ]]; then
+            echo 'PRs to latest must be titled misc: release latest.' >&2
+            exit 1
+          fi
+
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
           PR_SOURCE: ${{ github.event.pull_request.head.ref }}
           PR_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
-          if [[ "$PR_REPO" != "$GITHUB_REPOSITORY" || "$PR_SOURCE" != next || "$PR_TITLE" != 'misc: release latest' ]]; then
-            echo 'Promote next into latest through the misc: release latest PR.' >&2
+          if [[ "$PR_REPO" != "$GITHUB_REPOSITORY" || "$PR_SOURCE" != next ]]; then
+            echo 'PRs to latest must come from next in this repository.' >&2
             exit 1
           fi
+
+  releasable:
+    needs: [title, source]
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
