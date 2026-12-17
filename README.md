@@ -6,9 +6,9 @@
 
   <!-- badges:start -->
 
-<a href="https://github.com/nsaunders/sheetcode/tree/v0.1.1-next.1"><img src="https://img.shields.io/badge/tag-v0.1.1--next.1-ebc506" alt="tag v0.1.1-next.1"></a>
-<a href="https://www.npmjs.com/package/sheetcode/v/0.1.1-next.1"><img src="https://img.shields.io/badge/npm-v0.1.1--next.1-ebc506" alt="npm version"></a>
-<a href="https://github.com/nsaunders/sheetcode/blob/v0.1.1-next.1/LICENSE"><img src="https://img.shields.io/badge/license-MIT-ebc506" alt="MIT license"></a>
+<a href="https://github.com/nsaunders/sheetcode/tree/v0.1.1-next.2"><img src="https://img.shields.io/badge/tag-v0.1.1--next.2-ebc506" alt="tag v0.1.1-next.2"></a>
+<a href="https://www.npmjs.com/package/sheetcode/v/0.1.1-next.2"><img src="https://img.shields.io/badge/npm-v0.1.1--next.2-ebc506" alt="npm version"></a>
+<a href="https://github.com/nsaunders/sheetcode/blob/v0.1.1-next.2/LICENSE"><img src="https://img.shields.io/badge/license-MIT-ebc506" alt="MIT license"></a>
   <!-- badges:end -->
 </div>
 
