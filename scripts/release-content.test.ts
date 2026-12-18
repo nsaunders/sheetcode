@@ -16,6 +16,10 @@ test("updates GitHub README links and restores preview instructions after promot
   assert.match(stable, /wordmark-dark\.svg/);
   const preview = releaseReadme(stable, "next");
   assert.match(preview, previewWarning);
+  assert.match(
+    preview,
+    /shields\.io\/npm\/v\/sheetcode\/next\?label=npm&amp;color=726d7a/,
+  );
   assert.match(preview, /npm install sheetcode@next/);
   assert.equal(releaseReadme(preview, "next"), preview);
 });
@@ -27,7 +31,7 @@ test("makes npm README assets absolute and omits the GitHub warning", () => {
     /raw\.githubusercontent\.com\/nsaunders\/sheetcode\/v0\.1\.0-next\.0\/\.github\/wordmark-light\.svg/,
   );
   assert.match(readme, /npmjs\.com\/package\/sheetcode\/v\/0\.1\.0-next\.0/);
-  assert.match(readme, /shields\.io\/badge\/npm-v0\.1\.0--next\.0-ebc506/);
+  assert.match(readme, /shields\.io\/badge\/npm-v0\.1\.0--next\.0-726d7a/);
   assert.match(readme, /blob\/v0\.1\.0-next\.0\/CONTRIBUTING\.md/);
   assert.doesNotMatch(readme, previewWarning);
   assert.doesNotMatch(readme, /#gh-dark-mode-only|wordmark-dark\.svg/);
