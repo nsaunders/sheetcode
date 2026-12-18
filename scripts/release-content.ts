@@ -15,7 +15,7 @@ export function releaseReadme(source: string, ref: string, npm = false) {
 
   const stable = branch ? ref === "latest" : !semver.prerelease(ref);
   const channel = stable ? "latest" : "next";
-  const color = stable ? "406dde" : "ebc506";
+  const color = stable ? "406dde" : "726d7a";
   const badgeRef = ref.replace(/-/g, "--");
   const by = branch ? "branch" : "tag";
   const npmVersion = branch ? ref : ref.slice(1);
